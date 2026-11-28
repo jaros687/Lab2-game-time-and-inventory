@@ -105,7 +105,12 @@ void player_print_inventory(const struct Player *p, const ItemCatalog *c) {
 }
 
 bool player_spend_stamina(struct Player *p, int amount) {
-    if (!p || amount < 0 || p->stamina < amount) return false;
+    if (!p || amount < 0) return false;
+    
+    if (p->stamina < amount) {
+        p->stamina = 0;
+        return false;
+    }
     p->stamina -= amount;
     return true;
 }
