@@ -89,9 +89,9 @@ void ask_string(const char *question, char *buf, int size) {
 }
 
 bool ask_yes_no(const char *question) {
-    char buf[8];
+    char buf[16]; // Увеличили размер на всякий случай
     ask_string(question, buf, sizeof(buf));
-    return buf[0] == 'y' || buf[0] == 'Y' || buf[0] == 'д' || buf[0] == 'Д';
+    return buf[0] == 'y' || buf[0] == 'Y'; // Оставили только английские
 }
 
 void write_diary(const struct Player *p, int day, int hour, const ItemCatalog *c) {
@@ -111,6 +111,17 @@ void write_diary(const struct Player *p, int day, int hour, const ItemCatalog *c
     fprintf(f, "========================================\n\n");
     fclose(f);
     printf("[+] Состояние записано в '%s'.\n", DIARY_FILE);
+}
+
+void write_adventure_diary(int day, int depth, int res_collected, int mons_killed) {
+    FILE *f = fopen(DIARY_FILE, "a");
+    if (!f) return;
+    fprintf(f, "\n=== ОТЧЕТ О ПОХОДЕ ===\n");
+    fprintf(f, "День: %d | Достигнутый этаж: %d\n", day, depth);
+    fprintf(f, "Собрано ресурсов: %d | Побеждено монстров: %d\n", res_collected, mons_killed);
+    fprintf(f, "======================\n\n");
+    fclose(f);
+    printf("[+] Отчет о походе записан в '%s'.\n", DIARY_FILE);
 }
 
 int process_supplies(void) {

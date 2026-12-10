@@ -71,6 +71,8 @@ struct Player *player_create(const char *name, enum Profession prof) {
 
     p->x = -1;
     p->y = -1;
+    p->attack = 5;
+    p->defense = 2;
     memset(p->inventory, 0, sizeof(p->inventory));
     player_apply_profession(p, prof);
     return p;
@@ -106,7 +108,6 @@ void player_print_inventory(const struct Player *p, const ItemCatalog *c) {
 
 bool player_spend_stamina(struct Player *p, int amount) {
     if (!p || amount < 0) return false;
-    
     if (p->stamina < amount) {
         p->stamina = 0;
         return false;
@@ -135,7 +136,6 @@ void player_heal(struct Player *p, int amount) {
 
 void player_rest(struct Player *p) {
     if (!p) return;
-    
     p->hp = p->max_hp;
     p->stamina = p->max_stamina;
     printf("Вы отдохнули! Здоровье и выносливость полностью восстановлены.\n");

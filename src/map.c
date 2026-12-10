@@ -87,8 +87,6 @@ struct Map *map_create(void) {
     m->width  = rand_in(MAP_MIN_SIZE, MAP_MAX_SIZE);
     m->depth  = 1;
     m->hero_x = m->hero_y = -1;
-    m->stairs_up_x = m->stairs_up_y = -1;
-    m->stairs_down_x = m->stairs_down_y = -1;
 
     m->cells = alloc_cells(m->height, m->width);
     if (!m->cells) { free(m); return NULL; }
@@ -100,13 +98,37 @@ struct Map *map_create(void) {
     for (int y = 0; y < m->height; y++) {
         for (int x = 0; x < m->width; x++) {
             int border = (y == 0 || y == m->height - 1 || x == 0 || x == m->width - 1);
-            if (border) m->cells[y][x] = (char)CELL_WALL;
-            else if (rand_in(1, 100) <= chance)
-                m->cells[y][x] = (rand() % 2) ? (char)CELL_TREE : (char)CELL_ROCK;
-            else
+            if (border) {
+                m->cells[y][x] = (char)CELL_WALL;
+            } else if (rand_in(1, 100) <= chance) {
+                m->cells[y][x] = (char)CELL_WALL;
+            } else {
                 m->cells[y][x] = (char)CELL_FLOOR;
+            }
         }
     }
+
+    // Генерация сущностей
+    m->entity_count = (m->width * m->height * ENTITY_AREA_PCT) / 100;
+    m->entities = entity_create_array(m->entity_count);
+    
+    int spawned = 0;
+    for (int i = 0; i < m->entity_count; i++) {
+        int x, y;
+        if (!find_free_cell(m, &x, &y)) continue;
+        
+        int r = rand_in(1, 100);
+        enum EntityType t;
+        if (r <= 40) t = ENT_TREE;
+        else if (r <= 70) t = ENT_ROCK;
+        else if (r <= 85) t = ENT_HEAL;
+        else t = ENT_MONSTER;
+
+        entity_init(&m->entities[spawned], t, x, y, m->depth);
+        m->cells[y][x] = m->entities[spawned].symbol;
+        spawned++;
+    }
+    m->entity_count = spawned;
 
     map_place_hero(m);
     place_traps(m);
@@ -117,6 +139,7 @@ void map_destroy(struct Map *m) {
     if (!m) return;
     free_cells(m->cells, m->height);
     free_traps(m->traps, m->height);
+    entity_destroy_array(m->entities);
     printf("Память структуры по адресу %p освобождена\n", (void*)m);
     free(m);
 }
@@ -127,11 +150,9 @@ void map_place_hero(struct Map *m) {
 
     m->hero_x = hx; m->hero_y = hy;
     m->cells[hy][hx] = (char)CELL_STAIRS_DOWN;
-    m->stairs_down_x = hx; m->stairs_down_y = hy;
 
     int ux, uy;
     if (find_free_cell(m, &ux, &uy)) {
-        m->stairs_up_x = ux; m->stairs_up_y = uy;
         m->cells[uy][ux] = (char)CELL_STAIRS_UP;
     }
 }
@@ -149,6 +170,7 @@ void map_draw(const struct Map *m, const struct Player *p) {
                p->hp, p->max_hp, p->stamina, p->max_stamina);
     }
 }
+
 static int passable(const struct Map *m, int x, int y) {
     if (x < 0 || x >= m->width || y < 0 || y >= m->height) return 0;
     char c = m->cells[y][x];

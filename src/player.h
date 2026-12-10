@@ -24,6 +24,8 @@ struct Player {
     int stamina;
     int max_stamina;
     int gold;
+    int attack;     // НОВОЕ
+    int defense;    // НОВОЕ
 
     int x, y;
     int inventory[INV_SIZE];

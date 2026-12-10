@@ -36,4 +36,6 @@ void write_diary(const struct Player *p, int day, int hour,
                  const ItemCatalog *c);
 int  process_supplies(void);
 
+void write_adventure_diary(int day, int depth, int res_collected, int mons_killed);
+
 #endif
