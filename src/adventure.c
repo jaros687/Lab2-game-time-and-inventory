@@ -27,7 +27,6 @@ static void check_hero_damage_from_monsters(struct Player *p, struct Entity *ent
                 sprintf(buf, "Монстр наступил на вас! Урон: %d. ", dmg);
                 strcat(event_msg, buf);
                 
-                // Отбрасываем монстра, чтобы он не бил бесконечно
                 entities[i].x = p->x + (rand()%3 - 1);
                 entities[i].y = p->y + (rand()%3 - 1);
             }
@@ -61,7 +60,6 @@ void adventure_run(struct Player *p) {
             player_rest(p);
             strcpy(event_msg, "Вы отдохнули.");
             
-            // Монстры ходят после отдыха
             entity_update_monsters(floor->entities, floor->entity_count, floor->cells, floor->width, floor->height, p->x, p->y);
             check_hero_damage_from_monsters(p, floor->entities, floor->entity_count, event_msg);
             continue;
@@ -140,13 +138,16 @@ void adventure_run(struct Player *p) {
                 }
             }
             
-            // Монстры ходят после действия
             entity_update_monsters(floor->entities, floor->entity_count, floor->cells, floor->width, floor->height, p->x, p->y);
             check_hero_damage_from_monsters(p, floor->entities, floor->entity_count, event_msg);
             
             if (!player_is_alive(p)) {
                 p->gold /= 2;
                 strcat(event_msg, " Вы погибли! Потеряна половина золота...");
+                printf("\nВы погибли от укусов! Потеряна половина золота...");
+                printf("\nНажмите Enter, чтобы вернутся в меню...");
+                char temp[16];
+                ask_string("",temp, sizeof(temp));
                 break;
             }
             continue;
@@ -158,6 +159,11 @@ void adventure_run(struct Player *p) {
             floor = map_create();
             if (!floor) { printf("[!] Память не выделена.\n"); return; }
             floor->depth = new_depth;
+                for (int i = 0; i < floor->entity_count; i++) {
+                    if (floor->entities[i].is_alive) {
+                        entity_init(&floor->entities[i], floor->entities[i].type, floor->entities[i].x, floor->entities[i].y, new_depth);
+                    }
+                }
             sprintf(event_msg, "Вы спустились на этаж %d.", new_depth);
             continue;
         }
@@ -172,7 +178,6 @@ void adventure_run(struct Player *p) {
         p->x = nx; p->y = ny;
         strcpy(event_msg, "Шаг.");
         
-        // Монстры ходят после шага игрока
         entity_update_monsters(floor->entities, floor->entity_count, floor->cells, floor->width, floor->height, p->x, p->y);
         check_hero_damage_from_monsters(p, floor->entities, floor->entity_count, event_msg);
         

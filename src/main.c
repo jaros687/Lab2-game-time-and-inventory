@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <windows.h>
 
 #include "utils.h"
 #include "player.h"
@@ -45,7 +44,6 @@ static void print_menu(const char *name) {
 }
 
 int main(void) {
-    SetConsoleOutputCP(65001);
     srand((unsigned)time(NULL));
 
     ItemCatalog catalog;
