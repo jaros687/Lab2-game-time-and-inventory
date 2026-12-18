@@ -108,7 +108,6 @@ struct Map *map_create(void) {
         }
     }
 
-    // Генерация сущностей
     m->entity_count = (m->width * m->height * ENTITY_AREA_PCT) / 100;
     m->entities = entity_create_array(m->entity_count);
     

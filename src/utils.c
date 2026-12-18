@@ -89,9 +89,9 @@ void ask_string(const char *question, char *buf, int size) {
 }
 
 bool ask_yes_no(const char *question) {
-    char buf[16]; // Увеличили размер на всякий случай
+    char buf[16];
     ask_string(question, buf, sizeof(buf));
-    return buf[0] == 'y' || buf[0] == 'Y'; // Оставили только английские
+    return buf[0] == 'y' || buf[0] == 'Y';
 }
 
 void write_diary(const struct Player *p, int day, int hour, const ItemCatalog *c) {

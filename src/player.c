@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 typedef struct {
     const char *name;
@@ -17,6 +18,56 @@ static const ProfessionInfo PROF_TABLE[PROF_COUNT] = {
     { "Шахтёр",    "Максимум здоровья, низкая выносливость",       140, 30, 10 },
     { "Разведчик", "Много выносливости, здоровье ниже среднего",    80, 80, 25 },
 };
+
+void player_reset_stats(struct Player *p) {
+    if (!p) return;
+    memset(&p->stats, 0, sizeof(p->stats));
+}
+
+void stats_record_damage_dealt(struct Player *p, int dmg) {
+    if (!p || dmg <= 0) return;
+    if (dmg > p->stats.max_damage_dealt) p->stats.max_damage_dealt = dmg;
+}
+
+void stats_record_damage_taken(struct Player *p, int dmg) {
+    if (!p || dmg <= 0) return;
+    if (dmg > p->stats.max_damage_taken) p->stats.max_damage_taken = dmg;
+}
+
+void stats_record_floor_time(struct Player *p, long seconds) {
+    if (!p || seconds <= 0) return;
+    if (p->stats.min_floor_time == 0 || seconds < p->stats.min_floor_time)
+        p->stats.min_floor_time = seconds;
+}
+
+void stats_record_depth(struct Player *p, int depth) {
+    if (!p || depth <= 0) return;
+    if (depth > p->stats.max_depth) p->stats.max_depth = depth;
+}
+
+void player_print_stats(const struct Player *p) {
+    if (!p) return;
+    const struct Stats *s = &p->stats;
+    printf("\n+============== СТАТИСТИКА ==============+\n");
+    printf("| Герой: %-31s |\n", p->name);
+    printf("+----------------------------------------+\n");
+    printf("| Шагов в походах    : %-18ld|\n", s->total_steps);
+    printf("| Походов            : %-18d|\n", s->adventures_count);
+    printf("| Ресурсов добыто    : %-18d|\n", s->resources_gathered);
+    printf("| Аптечек собрано    : %-18d|\n", s->heal_collected);
+    printf("| Монстров побеждено : %-18d|\n", s->monsters_killed);
+    printf("| Макс. этаж         : %-18d|\n", s->max_depth);
+    printf("| Макс. урон (нанес) : %-18d|\n", s->max_damage_dealt);
+    printf("| Макс. урон (получ) : %-18d|\n", s->max_damage_taken);
+    if (s->min_floor_time > 0)
+        printf("| Рекорд этажа       : %-15ld сек |\n", s->min_floor_time);
+    else
+        printf("║ Рекорд этажа       : %-18s║\n", "-");
+    long total = s->total_play_time;
+    printf("| Время в игре       : %ld ч %ld мин %ld сек\n",
+           total / 3600, (total % 3600) / 60, total % 60);
+    printf("+========================================+\n");
+}
 
 const char *profession_name(enum Profession p) {
     if (p < 0 || p >= PROF_COUNT) return "Неизвестно";
@@ -74,6 +125,7 @@ struct Player *player_create(const char *name, enum Profession prof) {
     p->attack = 5;
     p->defense = 2;
     memset(p->inventory, 0, sizeof(p->inventory));
+    player_reset_stats(p);
     player_apply_profession(p, prof);
     return p;
 }
